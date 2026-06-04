@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+prisma/chms.db
+prisma/chms.db-journal
+*.log
+.DS_Store
+.env.local

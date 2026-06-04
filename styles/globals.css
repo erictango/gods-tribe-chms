@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* God's Tribe Church – brand foundation */
+:root {
+  --paper: #F2F2F2;
+  --ink: #0D0A09;
+  --navy: #22303B;
+  --stone: #CAC6BF;
+  --sand: #E3D4BF;
+  --brick: #A3291C;
+  --grey: #EBEBEB;
+}
+
+html, body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headline lockup style — the "G O D ' S  T R I B E  C H U R C H" widely-spaced caps used throughout the guide */
+.brand-lockup {
+  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+@layer components {
+  /* === Buttons === */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-medium transition disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brick-300;
+  }
+  .btn-primary { @apply btn bg-navy-700 text-paper hover:bg-navy-800; }
+  .btn-brick   { @apply btn bg-brick-500 text-white hover:bg-brick-600; }
+  .btn-ghost   { @apply btn bg-transparent text-navy-700 hover:bg-navy-50; }
+  .btn-outline { @apply btn border border-navy-200 bg-white text-navy-700 hover:bg-navy-50; }
+  .btn-sand    { @apply btn bg-sand-300 text-navy-700 hover:bg-sand-400; }
+  .btn-danger  { @apply btn bg-brick-600 text-white hover:bg-brick-700; }
+  .btn-lg      { @apply px-6 py-3 text-base; }
+  .btn-xl      { @apply px-7 py-4 text-lg; }
+
+  /* === Surfaces === */
+  .card {
+    @apply bg-white border border-stone-200 rounded-2xl shadow-card;
+  }
+  .card-soft {
+    @apply bg-stone-100/70 border border-stone-200 rounded-2xl;
+  }
+  .card-sand {
+    @apply bg-sand-100 border border-sand-200 rounded-2xl;
+  }
+
+  /* === Forms === */
+  .input, .select, .textarea {
+    @apply w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-ink placeholder:text-stone-500/80 focus:border-navy-600 focus:ring-2 focus:ring-sand-300 focus:outline-none;
+  }
+  .label {
+    @apply block text-sm font-medium text-navy-700 mb-1.5;
+  }
+
+  /* === Chips === */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium;
+  }
+  .chip-brick { @apply chip bg-brick-50 text-brick-700; }
+  .chip-navy  { @apply chip bg-navy-100 text-navy-700; }
+  .chip-sand  { @apply chip bg-sand-100 text-sand-700; }
+  .chip-stone { @apply chip bg-stone-200 text-ink-700; }
+  .chip-green { @apply chip bg-emerald-100 text-emerald-700; }
+  .chip-red   { @apply chip bg-brick-100 text-brick-700; }
+  .chip-gray  { @apply chip bg-stone-100 text-ink-700; }
+  .chip-gold  { @apply chip bg-sand-200 text-sand-800; }   /* legacy alias used in earlier code */
+
+  /* === Type scale === */
+  .h1 { @apply font-display text-3xl md:text-4xl font-bold tracking-tight text-navy-700; }
+  .h2 { @apply font-display text-2xl font-bold text-navy-700; }
+  .h3 { @apply text-lg font-semibold text-navy-700; }
+  .muted { @apply text-ink-500; }
+  .eyebrow { @apply brand-lockup text-xs text-ink-500; }
+
+  /* === Sidebar nav === */
+  .navlink {
+    @apply flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-stone-300 hover:bg-navy-800 hover:text-white transition;
+  }
+  .navlink-active {
+    @apply bg-sand-300 text-navy-900 hover:bg-sand-300 hover:text-navy-900;
+  }
+}
+
+/* Print */
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

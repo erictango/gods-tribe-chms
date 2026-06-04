@@ -1,0 +1,255 @@
+// God's Tribe Church Management System
+// Default: SQLite for instant setup. Swap to postgres by changing provider & DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// =========================================================================
+// PEOPLE
+// =========================================================================
+
+model Person {
+  id              Int       @id @default(autoincrement())
+  fullName        String
+  gender          String?   // M / F
+  dateOfBirth     DateTime?
+  dobRaw          String?   // preserve original "22/4" entries from spreadsheet
+  occupation      String?
+  maritalStatus  String?   // Single, Married, Widowed, Divorced
+  phone           String?
+  altPhone        String?
+  email           String?
+  residentialArea String?
+  address         String?
+
+  // Church
+  status          String    @default("Member") // Visitor, Member, Inactive, Removed
+  spiritualStage  String    @default("Member") // NewBeliever, Member, Leader, MinistryLeader, Elder
+  dateJoined      DateTime?
+  baptized        Boolean   @default(false)
+  baptismDate     DateTime?
+  previousChurch  String?
+  ministry        String?   // free text e.g. "Welcome, Hospitality"
+  volunteer       Boolean   @default(false)
+
+  // Relations
+  lifeGroupId     Int?
+  lifeGroup       LifeGroup? @relation(fields: [lifeGroupId], references: [id])
+
+  overseerId      Int?
+  overseer        Person?    @relation("Oversight", fields: [overseerId], references: [id])
+  oversees        Person[]   @relation("Oversight")
+
+  householdId     Int?
+  household       Household? @relation(fields: [householdId], references: [id])
+
+  // Pastoral
+  pastoralNotes   String?
+
+  attendance      AttendanceEntry[]
+  visitorRecord   Visitor?
+  careNotes       CareNote[]
+  followUps       FollowUp[]   @relation("FollowUpAssignedTo")
+  prayerRequests  PrayerRequest[] @relation("PrayerRequester")
+  user            User?
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  archived        Boolean   @default(false)
+
+  @@index([fullName])
+  @@index([phone])
+  @@index([email])
+  @@index([status])
+}
+
+model Household {
+  id        Int      @id @default(autoincrement())
+  name      String   // "Bateyunga Family"
+  address   String?
+  members   Person[]
+  createdAt DateTime @default(now())
+}
+
+// =========================================================================
+// LIFE GROUPS
+// =========================================================================
+
+model LifeGroup {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  location    String?
+  meetingDay  String?   // e.g. "Wednesday 6pm"
+  leaderId    Int?
+  leaderName  String?
+  description String?
+  active      Boolean   @default(true)
+
+  members     Person[]
+  attendance  AttendanceEntry[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// =========================================================================
+// VISITORS + FOLLOW-UPS
+// =========================================================================
+
+model Visitor {
+  id             Int       @id @default(autoincrement())
+  personId       Int       @unique
+  person         Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  firstVisit     DateTime  @default(now())
+  source         String?   // Friend, Family, Social Media, Website, Outreach, Event, Other
+  invitedBy      String?
+  stage          String    @default("NewVisitor")
+  // NewVisitor, Contacted, Met, InvitedToGroup, AttendingRegularly,
+  // MembershipCandidate, BecameMember
+
+  notes          String?
+
+  followUps      FollowUp[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model FollowUp {
+  id          Int       @id @default(autoincrement())
+  visitorId   Int
+  visitor     Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  assignedToId Int?
+  assignedTo  Person?   @relation("FollowUpAssignedTo", fields: [assignedToId], references: [id])
+  dueDate     DateTime?
+  completedAt DateTime?
+  attemptType String?   // Call, WhatsApp, Visit, SMS
+  outcome     String?   // Reached, NoAnswer, Met, Declined
+  notes       String?
+  createdAt   DateTime  @default(now())
+}
+
+// =========================================================================
+// ATTENDANCE
+// =========================================================================
+
+model AttendanceEvent {
+  id          Int       @id @default(autoincrement())
+  date        DateTime
+  type        String    // Sunday, LifeGroup, Prayer, Event
+  title       String?
+  lifeGroupId Int?
+  notes       String?
+
+  entries     AttendanceEntry[]
+
+  createdAt   DateTime  @default(now())
+
+  @@index([date])
+  @@index([type])
+}
+
+model AttendanceEntry {
+  id          Int       @id @default(autoincrement())
+  eventId     Int
+  event       AttendanceEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  personId    Int?
+  person      Person?   @relation(fields: [personId], references: [id])
+  lifeGroupId Int?
+  lifeGroup   LifeGroup? @relation(fields: [lifeGroupId], references: [id])
+  visitorName String?
+  checkedIn   Boolean   @default(true)
+  notes       String?
+
+  createdAt   DateTime  @default(now())
+
+  @@unique([eventId, personId])
+}
+
+// =========================================================================
+// PASTORAL CARE
+// =========================================================================
+
+model CareNote {
+  id        Int      @id @default(autoincrement())
+  personId  Int
+  person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  kind      String   // HospitalVisit, Bereavement, Counseling, FamilySupport, GeneralCare
+  title     String
+  body      String?
+  recordedBy String?
+  occurredOn DateTime @default(now())
+  createdAt DateTime @default(now())
+}
+
+model PrayerRequest {
+  id          Int      @id @default(autoincrement())
+  personId    Int?
+  person      Person?  @relation("PrayerRequester", fields: [personId], references: [id])
+  requester   String?  // free text if not a member
+  title       String
+  body        String?
+  category    String?  // Healing, Family, Provision, Salvation, Guidance, Praise
+  status      String   @default("Open") // Open, Answered, Ongoing, Closed
+  createdAt   DateTime @default(now())
+  closedAt    DateTime?
+}
+
+// =========================================================================
+// EVENTS
+// =========================================================================
+
+model ChurchEvent {
+  id              Int      @id @default(autoincrement())
+  name            String
+  date            DateTime
+  endDate         DateTime?
+  category        String   // Service, Outreach, Conference, Social, Training
+  organizer       String?
+  location        String?
+  budget          Float?
+  actualSpent     Float?
+  attendance      Int?
+  visitorsGenerated Int?
+  newMembersGenerated Int?
+  notes           String?
+  createdAt       DateTime @default(now())
+}
+
+// =========================================================================
+// AUTH (lightweight – local users)
+// =========================================================================
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String
+  role      String   @default("Administrator")
+  // SuperAdmin, Pastor, Elder, Administrator, Volunteer
+  personId  Int?     @unique
+  person    Person?  @relation(fields: [personId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+// =========================================================================
+// AUDIT
+// =========================================================================
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  actor     String?
+  action    String
+  entity    String
+  entityId  Int?
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
